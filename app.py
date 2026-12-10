@@ -13,7 +13,7 @@ from sklearn.ensemble import RandomForestClassifier
 # KONFIGURASI HALAMAN
 # ==========================================
 st.set_page_config(
-    page_title="Screening Kelayakan Kredit KPR",
+    page_title="Sistem Screening dan Prediksi Kelayakan Kredit KPR Berbasis Machine Learning",
     page_icon="🏠",
     layout="wide"
 )
