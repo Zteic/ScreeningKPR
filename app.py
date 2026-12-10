@@ -119,7 +119,7 @@ def cek_slik_bermasalah(status_slik, sudah_lunas_6bln):
 # ==========================================
 # HEADER APLIKASI
 # ==========================================
-st.title("🏠 Sistem Screening Awal Kelayakan Kredit KPR")
+st.title("🏠 Sistem Screening dan Prediksi Kelayakan Kredit KPR Berbasis Machine Learning")
 st.caption("KPR Pembelian Rumah (Hybrid: Machine Learning + Analisis Finansial Perbankan) — Rivaldi (202343501075)")
 
 model = load_model(MODEL_PATH)
