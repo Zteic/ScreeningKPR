@@ -10,7 +10,7 @@ Aplikasi web interaktif berbasis **Streamlit** untuk melakukan *screening* awal 
 * **Nama:** Rivaldi
 * **NPM:** 202343501075
 * **Dosen Pengampu:** Indra Sari Kusuma Wardhana, S.Kom., M.M., M.Kom.
-* **Demo Aplikasi (Streamlit Cloud):** *(Ganti dengan tautan `.streamlit.app` milik kamu)*
+* **Demo Aplikasi (Streamlit Cloud):** *https://screeningkpr.streamlit.app/*
 
 ---
 
