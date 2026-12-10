@@ -2,6 +2,12 @@ import streamlit as st
 import pandas as pd
 import joblib
 import os
+from sklearn.model_selection import train_test_split
+from sklearn.compose import ColumnTransformer
+from sklearn.pipeline import Pipeline
+from sklearn.impute import SimpleImputer
+from sklearn.preprocessing import RobustScaler, OneHotEncoder
+from sklearn.ensemble import RandomForestClassifier
 
 # ==========================================
 # KONFIGURASI HALAMAN
@@ -13,11 +19,66 @@ st.set_page_config(
 )
 
 MODEL_PATH = "model_terbaik.pkl"
+DATA_PATH = "train.csv"
 
 @st.cache_resource
 def load_model(path):
+    # 1. Coba muat file .pkl terlebih dahulu
     if os.path.exists(path):
-        return joblib.load(path)
+        try:
+            return joblib.load(path)
+        except Exception:
+            pass
+
+    # 2. Fallback: latih ulang otomatis dari train.csv jika versi scikit-learn berbeda
+    if os.path.exists(DATA_PATH):
+        df = pd.read_csv(DATA_PATH).drop(columns=["Loan_ID"])
+        df["Loan_Status"] = df["Loan_Status"].map({"Y": 1, "N": 0})
+        df["Total_Income"] = df["ApplicantIncome"] + df["CoapplicantIncome"]
+        df["Loan_to_Income_Ratio"] = df["LoanAmount"] / (df["Total_Income"] + 1e-5)
+
+        X = df.drop(columns=["Loan_Status"])
+        y = df["Loan_Status"]
+        X_train, _, y_train, _ = train_test_split(
+            X, y, test_size=0.2, stratify=y, random_state=42
+        )
+
+        num_cols = [
+            "ApplicantIncome", "CoapplicantIncome", "LoanAmount",
+            "Loan_Amount_Term", "Total_Income", "Loan_to_Income_Ratio"
+        ]
+        bin_cols = ["Credit_History"]
+        cat_cols = [
+            "Gender", "Married", "Dependents",
+            "Education", "Self_Employed", "Property_Area"
+        ]
+
+        preprocessor = ColumnTransformer(
+            transformers=[
+                ("num", Pipeline([
+                    ("imputer", SimpleImputer(strategy="median")),
+                    ("scaler", RobustScaler())
+                ]), num_cols),
+                ("bin", SimpleImputer(strategy="most_frequent"), bin_cols),
+                ("cat", Pipeline([
+                    ("imputer", SimpleImputer(strategy="most_frequent")),
+                    ("onehot", OneHotEncoder(handle_unknown="ignore"))
+                ]), cat_cols)
+            ]
+        )
+
+        model = Pipeline([
+            ("prep", preprocessor),
+            ("clf", RandomForestClassifier(
+                n_estimators=200,
+                max_depth=5,
+                min_samples_split=10,
+                random_state=42
+            ))
+        ])
+        model.fit(X_train, y_train)
+        return model
+
     return None
 
 def format_rp(angka):
